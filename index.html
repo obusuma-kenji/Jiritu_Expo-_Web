@@ -23,16 +23,34 @@
         <div id="unity-build-title">Metaverse</div>
       </div>
     </div>
+
+    <!-- ===== 画面外の常設CTAボタン ===== -->
+    <div id="external-cta-buttons" style="text-align:center; margin:20px auto 30px;">
+      <button
+        onclick="openEndstateNavi()"
+        style="font-size:18px; padding:14px 28px; margin:8px; background:#1f63d6; color:white; border:none; border-radius:8px; cursor:pointer;">
+        詳しくはこちら（別タブで開く）
+      </button>
+    </div>
+    <!-- ===== ここまで ===== -->
+
     <script>
       var canvas = document.querySelector("#unity-canvas");
 
-      // ===== LPオーバーレイ表示機能（Unity側から window.ShowAsanoLpOverlay(url) で呼び出す） =====
+      // ===== 外部CTA：endstate-navi.com を別タブで開く =====
+      window.openEndstateNavi = function () {
+        window.open(
+          "https://endstate-navi.com/",
+          "_blank",
+          "noopener,noreferrer"
+        );
+      };
+      // ===== ここまで =====
+
+      // ===== LPオーバーレイ表示機能 =====
       window.ShowAsanoLpOverlay = function (url) {
         var existing = document.getElementById("asano-lp-overlay");
-        if (existing) {
-          existing.remove();
-        }
-
+        if (existing) { existing.remove(); }
         var overlay = document.createElement("div");
         overlay.id = "asano-lp-overlay";
         overlay.style.position = "fixed";
@@ -45,7 +63,6 @@
         overlay.style.display = "flex";
         overlay.style.alignItems = "center";
         overlay.style.justifyContent = "center";
-
         var frameWrap = document.createElement("div");
         frameWrap.style.position = "relative";
         frameWrap.style.width = "92vw";
@@ -55,7 +72,6 @@
         frameWrap.style.boxShadow = "0 0 30px rgba(0,0,0,0.65)";
         frameWrap.style.borderRadius = "8px";
         frameWrap.style.overflow = "hidden";
-
         var closeButton = document.createElement("button");
         closeButton.textContent = "閉じる ×";
         closeButton.style.position = "absolute";
@@ -69,12 +85,7 @@
         closeButton.style.color = "#ffffff";
         closeButton.style.fontSize = "16px";
         closeButton.style.cursor = "pointer";
-
-        closeButton.onclick = function () {
-          overlay.remove();
-          canvas.focus();
-        };
-
+        closeButton.onclick = function () { overlay.remove(); canvas.focus(); };
         var iframe = document.createElement("iframe");
         iframe.src = url;
         iframe.style.width = "100%";
@@ -82,31 +93,19 @@
         iframe.style.border = "0";
         iframe.style.background = "#ffffff";
         iframe.allow = "fullscreen";
-
         frameWrap.appendChild(closeButton);
         frameWrap.appendChild(iframe);
         overlay.appendChild(frameWrap);
         document.body.appendChild(overlay);
       };
-
-      // Escキーでオーバーレイを閉じる
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") {
           var overlay = document.getElementById("asano-lp-overlay");
-          if (overlay) {
-            overlay.remove();
-            canvas.focus();
-          }
+          if (overlay) { overlay.remove(); canvas.focus(); }
         }
       });
-      // ===== ここまでがLP表示機能 =====
+      // ===== ここまで =====
 
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
       function unityShowBanner(msg, type) {
         var warningBanner = document.querySelector("#unity-warning");
         function updateBannerVisibility() {
@@ -140,39 +139,14 @@
         showBanner: unityShowBanner,
       };
 
-      // By default, Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
-
-      // If you would like all file writes inside Unity Application.persistentDataPath
-      // directory to automatically persist so that the contents are remembered when
-      // the user revisits the site the next time, uncomment the following line:
-      // config.autoSyncPersistentDataPath = true;
-      // This autosyncing is currently not the default behavior to avoid regressing
-      // existing user projects that might rely on the earlier manual
-      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
-      // expected to change.
-
       if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
-
         var meta = document.createElement('meta');
         meta.name = 'viewport';
         meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
         document.getElementsByTagName('head')[0].appendChild(meta);
         document.querySelector("#unity-container").className = "unity-mobile";
         canvas.className = "unity-mobile";
-
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
-
-
       } else {
-        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
         canvas.style.width = "1280px";
         canvas.style.height = "720px";
       }
@@ -189,14 +163,11 @@
                 document.querySelector("#unity-fullscreen-button").onclick = () => {
                   unityInstance.SetFullscreen(1);
                 };
-
               }).catch((message) => {
                 alert(message);
               });
             };
-
       document.body.appendChild(script);
-
     </script>
   </body>
 </html>
